@@ -14,12 +14,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Grant gradlew permission & build
+      - name: Build Debug APK
         run: |
-          gradle wrapper --gradle-version 8.6 --distribution-type bin || true
-          chmod +x gradlew || true
-          ./gradlew assembleDebug || gradle assembleDebug
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
