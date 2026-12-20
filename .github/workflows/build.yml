@@ -10,19 +10,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Build Debug APK
+
+      - name: Prepare SDK & Wrapper
         run: |
-          chmod +x gradlew 2>/dev/null || true
-          if [ -x ./gradlew ]; then
-            ./gradlew assembleDebug --no-daemon --warning-mode none
-          else
-            gradle assembleDebug --no-daemon --warning-mode none
-          fi
+          echo "sdk.dir=${ANDROID_HOME:-/usr/local/lib/android/sdk}" > local.properties
+          gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
+          chmod +x gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
